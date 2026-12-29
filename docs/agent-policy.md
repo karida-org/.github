@@ -18,19 +18,28 @@ Related org docs:
 
 ## Deployment workflow
 
-All Karida repositories use a `next` preview branch as the mandatory gate before `main` (production).
+Work happens on a branch and goes into `main` with a pull request.
+
+Two repositories have a `next` branch before `main`, because they have a preview with its own test environment and a merge into `main` goes straight to production:
+
+| Repository | Test environment of `next` |
+|---|---|
+| `cloud` | its own Supabase environment |
+| `website` | Stripe sandbox |
 
 ```
-feature work  ->  next branch  ->  PR to main  ->  production
-                  (preview)        (reviewed)       (auto-deploy)
+cloud, website:  feature branch  ->  next (preview)  ->  PR to main  ->  production
+all others:      feature branch  ->  PR to main
 ```
+
+Some of the other repositories also deploy from `main`. Their `AGENTS.md` or README says so.
 
 **Non-negotiable rules for agents:**
 
 - NEVER push directly to `main` in any Karida repo.
 - NEVER use CLI tools (e.g. `supabase db push`, `supabase migration repair`) to manipulate a production database directly, unless the user explicitly instructs it to fix historical drift. If in doubt, stop and ask.
-- NEVER delete or alter the `next` GitHub branch or its associated Supabase preview branch.
-- All work is developed and tested on `next` first, then merged to `main` via a PR.
+- In `cloud` and `website`, NEVER delete or alter the `next` GitHub branch or its associated Supabase preview branch.
+- In `cloud` and `website`, all work is developed and tested on `next` first, then merged to `main` via a PR.
 
 Direct production manipulation causes migration history drift and can break the Supabase branch merge pipeline.
 
@@ -39,16 +48,16 @@ Direct production manipulation causes migration history drift and can break the 
 - Required for feature/bugfix work that affects user-facing behavior or touches multiple files.
 - Optional for docs, typos, and small single-file refactors.
 - Use the repo issue template if present.
-- Branch naming: `issue-<n>-<slug>` from `next` (not `main`).
+- Branch naming: `issue-<n>-<slug>` from `main`, in `cloud` and `website` from `next`.
 - Merge only as described under [Code reviews](#code-reviews).
 
-Recommended command flow:
+Recommended command flow (in `cloud` and `website` with `next` instead of `main`):
 
 ```bash
 gh issue create --template issue-first.md --label "<label>"
-git checkout next && git checkout -b issue-<n>-<slug>
+git checkout main && git checkout -b issue-<n>-<slug>
 pnpm lint && pnpm test
-gh pr create --title "<title>" --body "Fixes #<n>" --base next --label "<label>"
+gh pr create --title "<title>" --body "Fixes #<n>" --base main --label "<label>"
 ```
 
 ## Labels
@@ -77,5 +86,5 @@ gh pr create --title "<title>" --body "Fixes #<n>" --base next --label "<label>"
 - Check for review comments after opening PRs (including Copilot and human reviewers).
 - Address feedback promptly and resolve review threads when the change is applied.
 - A feature PR may be merged only when the self-review is done, a Copilot review exists on the current head commit, no review threads are open and checks are green. If Copilot does not respond, report back instead of merging unreviewed.
-- A `next` to `main` release PR deploys to production. Merging it is always the maintainer's decision, whatever the review state.
+- In `cloud` and `website`, a `next` to `main` release PR deploys to production. Merging it is always the maintainer's decision, whatever the review state.
 
