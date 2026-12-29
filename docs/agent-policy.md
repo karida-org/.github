@@ -32,7 +32,7 @@ cloud, website:  feature branch  ->  next (preview)  ->  PR to main  ->  product
 all others:      feature branch  ->  PR to main
 ```
 
-Some of the other repositories also deploy from `main`. Their `AGENTS.md` or README says so.
+Some of the other repositories also deploy from `main`. Check that before you merge there. If a merge changes a running service, the maintainer decides.
 
 **Non-negotiable rules for agents:**
 
@@ -55,7 +55,7 @@ Recommended command flow (in `cloud` and `website` with `next` instead of `main`
 
 ```bash
 gh issue create --template issue-first.md --label "<label>"
-git checkout main && git checkout -b issue-<n>-<slug>
+git checkout main && git pull && git checkout -b issue-<n>-<slug>
 pnpm lint && pnpm test
 gh pr create --title "<title>" --body "Fixes #<n>" --base main --label "<label>"
 ```
